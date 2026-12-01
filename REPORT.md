@@ -24,9 +24,9 @@ Group members: Syed Anfas, Asher Ahmed, Farrukh.
 
 Convolution replaces each pixel with a weighted sum of the pixels around it. The weights form a small square grid called the kernel. For a kernel K of radius r, the output pixel at (x, y) is:
 
-```latex
-O(x, y) = \sum_{i=-r}^{r} \sum_{j=-r}^{r} K(i, j) \, I(x - i,\; y - j)
-```
+> **O(x, y) = Σ Σ K(i, j) × I(x − i, y − j)**, summed over i = −r … r and j = −r … r
+
+where I is the input image, O the output image, and K(i, j) the kernel weight at offset (i, j) from the centre.
 
 The sum is computed separately for the red, green and blue channels. Each result is rounded and clamped to the range 0 to 255. Neighbours that fall outside the image are replaced by the nearest pixel inside it (clamp to edge).
 
@@ -120,9 +120,9 @@ Every configuration was run 5 times on a 4-core, 8-thread laptop, and the fastes
 
 The metrics are defined as follows, where T\_seq is the sequential time and T\_p the time with p threads:
 
-```latex
-S(p) = \frac{T_{seq}}{T_p} \qquad\qquad E(p) = \frac{S(p)}{p}
-```
+> **Speedup S(p) = T_seq / T_p**
+>
+> **Efficiency E(p) = S(p) / p**
 
 Two choices in the method reduce measurement noise.
 
@@ -205,9 +205,7 @@ The program has almost no sequential part, so the gap between measured and ideal
 
 **Amdahl's law does not explain the gap.** If a fraction f of the work is sequential, the speedup on p threads is limited to:
 
-```latex
-S(p) \le \frac{1}{f + \dfrac{1 - f}{p}}
-```
+> **S(p) ≤ 1 / ( f + (1 − f) / p )**
 
 The only sequential work inside the timed region is allocating and zero-filling the output image, a few percent of the total at most. With f = 0.03 the limit on 4 threads would be about 3.7, well above the measured 2.5. Three hardware effects are the likely causes. None of them was measured separately in this project.
 
