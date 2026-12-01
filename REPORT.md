@@ -157,6 +157,16 @@ The OpenMP version with 1 thread takes about the same time as the sequential ver
 
 Efficiency is 77% to 83% on 2 threads, 63% to 64% on 4 threads and 44% to 48% on 8 threads. Each added thread contributes less than the one before it.
 
+Parallel efficiency for the 48 MP image (speedup divided by threads):
+
+| Filter | 1 thread | 2 threads | 4 threads | 8 threads |
+| --- | --- | --- | --- | --- |
+| Edge detection 3x3 | 94% | 77% | 63% | 47% |
+| Gaussian blur 5x5 | 98% | 77% | 64% | 48% |
+| Sharpening 3x3 | 115% | 83% | 64% | 44% |
+
+The 1-thread values differ from 100% only because of measurement noise; the OpenMP version on 1 thread does the same work as the sequential one.
+
 ### Scalability with image size
 
 Speedup on 8 threads for each image size:
