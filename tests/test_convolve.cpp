@@ -3,7 +3,6 @@
 
 #include "convolve.hpp"
 #include "image.hpp"
-#include "kernels.hpp"
 
 #include <algorithm>
 #include <cstdio>

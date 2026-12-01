@@ -23,7 +23,6 @@ endif()
 # Everything except main() lives in a library so the tests can link against it.
 add_library(convcore STATIC
     src/image.cpp
-    src/kernels.cpp
     src/convolve.cpp
 )
 target_include_directories(convcore PUBLIC src)

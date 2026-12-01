@@ -1,6 +1,5 @@
 #include "convolve.hpp"
 #include "image.hpp"
-#include "kernels.hpp"
 
 #include <cstdio>
 #include <cstdlib>

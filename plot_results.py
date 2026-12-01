@@ -1,7 +1,7 @@
 """Turn results/benchmark.csv into the graphs for the report.
 
-    python scripts/plot_results.py
-    python scripts/plot_results.py --input results/benchmark.csv --outdir plots --physical-cores 4
+    python plot_results.py
+    python plot_results.py --input results/benchmark.csv --outdir plots --physical-cores 4
 
 Produces four PNG files:
     execution_time.png  time vs threads, largest image, one line per filter

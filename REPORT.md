@@ -135,7 +135,7 @@ The second choice was added after the first measurements. Without interleaving, 
 
 On the 48-megapixel image the OpenMP version is about 2.5 times faster than the sequential version on 4 threads and 3.6 to 3.9 times faster on 8 threads.
 
-![Speedup over the sequential version, 48 MP image](../plots/speedup.png)
+![Speedup over the sequential version, 48 MP image](plots/speedup.png)
 
 *Source: results/benchmark.csv, best of 5 interleaved runs, Ryzen 5 3500U, 16 November 2026.*
 
@@ -244,16 +244,16 @@ cmake --build build --config Release
 
 # full benchmark, then graphs
 ./build/Release/benchmark.exe --repeats 5
-python scripts/plot_results.py --physical-cores 4
+python plot_results.py --physical-cores 4
 ```
 
 | File | Contents |
 | --- | --- |
-| `src/convolve.cpp` | `convolve_sequential`, `convolve_parallel` and the shared `convolve_row` |
-| `src/kernels.cpp` | The three kernels |
+| `src/convolve.cpp` | The three filters, `convolve_sequential`, `convolve_parallel` and the shared `convolve_row` |
+| `src/convolve.hpp` | The Kernel type and the declarations of the filters and convolution functions |
 | `src/image.cpp` | Image structure, BMP input and output, test image generator |
 | `src/main.cpp` | Command-line program |
 | `src/benchmark.cpp` | Benchmark over sizes, filters, schedules and thread counts |
 | `tests/test_convolve.cpp` | Correctness tests |
-| `scripts/plot_results.py` | Graphs from the benchmark CSV |
+| `plot_results.py` | Graphs from the benchmark CSV |
 | `results/`, `plots/` | Measured data and generated graphs |
