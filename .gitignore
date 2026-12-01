@@ -11,3 +11,6 @@ output/
 .vs/
 .vscode/
 *.user
+
+# Submission PDFs (contain roll numbers) stay local
+*.pdf
