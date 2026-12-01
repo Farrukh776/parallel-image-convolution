@@ -20,41 +20,37 @@ import matplotlib
 matplotlib.use("Agg")  # write files without needing a display
 import matplotlib.pyplot as plt
 
-# Colour and marker stay attached to the same filter / size in every graph.
-# Marker shapes differ too, so the lines can still be told apart when the
-# report is printed in black and white.
+# Black and white only, so the graphs print cleanly. Lines are told apart by
+# line style and marker shape instead of colour.
 SERIES_STYLES = [
-    {"color": "#2a78d6", "marker": "o"},  # blue
-    {"color": "#eb6834", "marker": "s"},  # orange
-    {"color": "#1baf7a", "marker": "^"},  # aqua
-    {"color": "#eda100", "marker": "D"},  # yellow
-    {"color": "#e87ba4", "marker": "v"},  # magenta
+    {"color": "black", "linestyle": "-", "marker": "o"},
+    {"color": "black", "linestyle": "--", "marker": "s"},
+    {"color": "black", "linestyle": "-.", "marker": "^"},
+    {"color": "black", "linestyle": ":", "marker": "D"},
 ]
+for st in SERIES_STYLES:
+    st.update(markerfacecolor="white", markeredgecolor="black", markeredgewidth=1.3)
 FILTER_ORDER = ["edge", "blur", "sharpen"]
 
-INK = "#0b0b0b"
-INK_SECONDARY = "#52514e"
-GRID = "#e4e3df"
-REFERENCE = "#8a8983"
-SURFACE = "#fcfcfb"
+INK = "black"
+REFERENCE = "black"
 
 plt.rcParams.update({
-    "figure.facecolor": SURFACE,
-    "axes.facecolor": SURFACE,
-    "savefig.facecolor": SURFACE,
-    "font.size": 10,
+    "figure.facecolor": "white",
+    "axes.facecolor": "white",
+    "savefig.facecolor": "white",
+    "font.family": "serif",
+    "font.serif": ["Times New Roman", "DejaVu Serif"],
+    "font.size": 11,
     "text.color": INK,
-    "axes.labelcolor": INK_SECONDARY,
-    "axes.edgecolor": GRID,
-    "xtick.color": INK_SECONDARY,
-    "ytick.color": INK_SECONDARY,
+    "axes.labelcolor": INK,
+    "axes.edgecolor": INK,
+    "xtick.color": INK,
+    "ytick.color": INK,
     "axes.spines.top": False,
     "axes.spines.right": False,
-    "axes.grid": True,
-    "grid.color": GRID,
-    "grid.linewidth": 0.8,
-    "axes.axisbelow": True,
-    "lines.linewidth": 2,
+    "axes.grid": False,
+    "lines.linewidth": 1.6,
     "lines.markersize": 7,
     "legend.frameon": False,
 })
@@ -82,7 +78,7 @@ def load(path, schedule):
 
 def filter_label(name):
     return {"edge": "Edge detection (3x3)", "blur": "Gaussian blur (5x5)",
-            "sharpen": "Sharpen (3x3)"}.get(name, name)
+            "sharpen": "Sharpening (3x3)"}.get(name, name)
 
 
 def size_label(megapixels):
@@ -97,17 +93,15 @@ def setup_thread_axis(ax, threads, physical_cores):
     if physical_cores and min(threads) < physical_cores < max(threads):
         # Past this point extra threads share a physical core (hyper-threading),
         # which is where the curves are expected to bend.
-        ax.axvline(physical_cores, color=REFERENCE, linewidth=1, linestyle=":")
+        ax.axvline(physical_cores, color=REFERENCE, linewidth=0.7, linestyle=(0, (2, 3)))
         ax.annotate(f"{physical_cores} physical cores", xy=(physical_cores, 1),
                     xycoords=("data", "axes fraction"), xytext=(4, -4),
                     textcoords="offset points", va="top", ha="left",
-                    fontsize=8.5, color=INK_SECONDARY)
+                    fontsize=9, color=INK)
 
 
 def titled(ax, title, subtitle):
-    ax.set_title(title, loc="left", fontsize=12.5, fontweight="bold", pad=24)
-    ax.text(0, 1.03, subtitle, transform=ax.transAxes, fontsize=9.5,
-            color=INK_SECONDARY, va="bottom")
+    ax.set_title(f"{title}\n{subtitle}", loc="center", fontsize=11)
 
 
 def save(fig, outdir, name):
@@ -153,13 +147,13 @@ def main():
     ax.set_ylabel("Execution time (seconds)")
     ax.set_ylim(bottom=0)
     setup_thread_axis(ax, threads, args.physical_cores)
-    titled(ax, "Execution time falls as threads are added", context)
+    titled(ax, "Execution time against number of threads", context)
     ax.legend(loc="center right")
     save(fig, args.outdir, "execution_time.png")
 
     # ---- 2. speedup ---------------------------------------------------------
     fig, ax = plt.subplots(figsize=(7, 4.4))
-    ax.plot(threads, threads, color=REFERENCE, linewidth=1.3, linestyle="--",
+    ax.plot(threads, threads, color=REFERENCE, linewidth=0.8, linestyle=(0, (1, 2)),
             label="Ideal (linear) speedup")
     for name in filters:
         series = rows[(name, largest)]
@@ -168,13 +162,13 @@ def main():
     ax.set_ylabel("Speedup  (sequential time / parallel time)")
     ax.set_ylim(0, max(threads) + 0.5)
     setup_thread_axis(ax, threads, args.physical_cores)
-    titled(ax, "Speedup over the sequential version", context)
+    titled(ax, "Speedup against number of threads", context)
     ax.legend(loc="upper left")
     save(fig, args.outdir, "speedup.png")
 
     # ---- 3. efficiency ------------------------------------------------------
     fig, ax = plt.subplots(figsize=(7, 4.4))
-    ax.axhline(100, color=REFERENCE, linewidth=1.3, linestyle="--",
+    ax.axhline(100, color=REFERENCE, linewidth=0.8, linestyle=(0, (1, 2)),
                label="Ideal (100%)")
     top = 100
     for name in filters:
@@ -186,31 +180,28 @@ def main():
     ax.set_ylim(0, top * 1.12)
     ax.yaxis.set_major_formatter(lambda v, _: f"{v:.0f}%")
     setup_thread_axis(ax, threads, args.physical_cores)
-    titled(ax, "Each added thread contributes less", context)
+    titled(ax, "Parallel efficiency against number of threads", context)
     ax.legend(loc="lower left")
     save(fig, args.outdir, "efficiency.png")
 
     # ---- 4. scalability: one panel per filter, one line per image size --------
     size_style = {mp: SERIES_STYLES[i] for i, mp in enumerate(sizes)}
-    fig, axes = plt.subplots(1, len(filters), figsize=(4.1 * len(filters), 4.2),
-                             sharey=True, squeeze=False)
+    fig, axes = plt.subplots(1, len(filters), figsize=(3.4 * len(filters), 3.4),
+                             sharey=True, squeeze=False, layout="constrained")
     for ax, name in zip(axes[0], filters):
-        ax.plot(threads, threads, color=REFERENCE, linewidth=1.3, linestyle="--",
+        ax.plot(threads, threads, color=REFERENCE, linewidth=0.8, linestyle=(0, (1, 2)),
                 label="Ideal")
         for mp in sizes:
             series = rows.get((name, mp), [])
             ax.plot([t for t, *_ in series], [s for _, _, s, _ in series],
                     label=size_label(mp), **size_style[mp])
-        ax.set_title(filter_label(name), loc="left", fontsize=10.5, fontweight="bold")
+        ax.set_title(filter_label(name), fontsize=11)
         ax.set_ylim(0, max(threads) + 0.5)
         setup_thread_axis(ax, threads, args.physical_cores)
     axes[0][0].set_ylabel("Speedup")
     axes[0][0].legend(loc="upper left", title="Image size", alignment="left")
     subtitle = f"schedule({args.schedule})" + (f", {args.machine}" if args.machine else "")
-    fig.suptitle("Speedup by image size", x=0.01, ha="left", fontsize=12.5,
-                 fontweight="bold")
-    fig.text(0.01, 0.905, subtitle, fontsize=9.5, color=INK_SECONDARY)
-    fig.tight_layout(rect=(0, 0, 1, 0.93))
+    fig.suptitle(f"Speedup for different image sizes\n{subtitle}", fontsize=11)
     save(fig, args.outdir, "scalability.png")
 
 
